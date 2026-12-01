@@ -1,0 +1,1366 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta name="robots" content="noindex, nofollow">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel de Control de Licencias - Jogocha Software</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔐</text></svg>">
+  <style>
+    :root {
+      --primary: #1a365d;
+      --primary-hover: #2b6cb0;
+      --success: #2f855a;
+      --danger: #c53030;
+      --warning: #d69e2e;
+      --bg: #f7fafc;
+      --card-bg: #ffffff;
+      --border: #e2e8f0;
+      --text: #2d3748;
+      --text-muted: #718096;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 40px; }
+
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, #1a202c 0%, #1a365d 100%);
+      color: #fff;
+      padding: 16px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .header-title { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 700; letter-spacing: 0.5px; }
+    .header-user { display: flex; align-items: center; gap: 12px; font-size: 13px; }
+    .btn-config {
+      background: rgba(255,255,255,0.15);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.3);
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: background 0.2s;
+    }
+    .btn-config:hover { background: rgba(255,255,255,0.25); }
+
+    .container { max-width: 1240px; margin: 20px auto; padding: 0 16px; }
+
+    /* Métricas */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .metric-card {
+      background: var(--card-bg);
+      border-radius: 8px;
+      padding: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .metric-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+    }
+    .metric-val { font-size: 24px; font-weight: 800; line-height: 1.1; }
+    .metric-lbl { font-size: 12px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; margin-top: 2px; }
+
+    /* Barra de herramientas */
+    .toolbar {
+      background: var(--card-bg);
+      border-radius: 8px;
+      padding: 14px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      border: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 260px;
+      max-width: 450px;
+      background: #f7fafc;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 10px;
+    }
+    .search-box input {
+      border: none;
+      background: transparent;
+      outline: none;
+      width: 100%;
+      font-size: 13px;
+      color: var(--text);
+    }
+    .filter-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .filter-group select {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 10px;
+      font-size: 13px;
+      color: var(--text);
+      background: #fff;
+    }
+    .btn-primary {
+      background: var(--primary-hover);
+      color: #fff;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.2s;
+    }
+    .btn-primary:hover { background: var(--primary); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-success:hover { background: #276749; }
+
+    /* Tabla */
+    .table-container {
+      background: var(--card-bg);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      overflow-x: auto;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; }
+    th {
+      background: #edf2f7;
+      color: #4a5568;
+      padding: 12px 14px;
+      font-weight: 700;
+      font-size: 12px;
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    td { padding: 12px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    tr:hover td { background: #f7fafc; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .badge-active { background: #c6f6d5; color: #22543d; }
+    .badge-suspended { background: #fed7d7; color: #742a2a; }
+    .badge-grace { background: #feebc8; color: #7b341e; }
+    .badge-hwid { font-family: monospace; font-size: 11px; background: #edf2f7; padding: 2px 6px; border-radius: 4px; color: #4a5568; }
+
+    /* Botones de acción en fila */
+    .btn-action {
+      padding: 4px 8px;
+      border-radius: 4px;
+      border: 1px solid transparent;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin: 1px;
+      white-space: nowrap;
+    }
+    .btn-add-30 { background: #ebf8ff; color: #2b6cb0; border-color: #bee3f8; }
+    .btn-add-30:hover { background: #bee3f8; }
+    .btn-suspend { background: #fff5f5; color: #c53030; border-color: #fed7d7; }
+    .btn-suspend:hover { background: #fed7d7; }
+    .btn-reactivate { background: #f0fff4; color: #276749; border-color: #c6f6d5; }
+    .btn-reactivate:hover { background: #c6f6d5; }
+    .btn-wsp { background: #25d366; color: #fff; text-decoration: none; }
+    .btn-wsp:hover { background: #128c7e; }
+    .btn-reset-hw { background: #edf2f7; color: #4a5568; border-color: #cbd5e0; }
+    .btn-reset-hw:hover { background: #e2e8f0; }
+    .btn-edit { background: #e2e8f0; color: #2d3748; border-color: #cbd5e0; }
+    .btn-edit:hover { background: #cbd5e0; }
+    .btn-delete { background: #fff5f5; color: #e53e3e; border-color: #feb2b2; }
+    .btn-delete:hover { background: #fed7d7; }
+    .badge-vitalicia { background: #e9d8fd; color: #553c9a; font-weight: 800; border: 1px solid #d6bcfa; }
+
+    /* Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; width: 100vw; height: 100vh;
+      background: rgba(0,0,0,0.5);
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-card {
+      background: #fff;
+      border-radius: 10px;
+      width: 100%;
+      max-width: 520px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      padding: 22px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+    }
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 12px; font-weight: 700; color: #4a5568; margin-bottom: 5px; }
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 13px;
+      outline: none;
+    }
+    .form-group input:focus { border-color: var(--primary-hover); }
+
+    /* Login PIN */
+    #viewLoginPin {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 80vh;
+    }
+    .login-card {
+      background: #fff;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+      width: 100%;
+      max-width: 380px;
+      text-align: center;
+      border: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- PANTALLA DE ACCESO PIN MAESTRO -->
+  <div id="viewLoginPin">
+    <div class="login-card">
+      <div style="font-size: 42px; margin-bottom: 10px;">🔐</div>
+      <h2 style="font-size: 18px; color: var(--primary); margin-bottom: 6px;">Panel de Control de Licencias</h2>
+      <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 20px;">Jogocha Software & Contabilidad</p>
+      
+      <input type="password" id="txtMasterPin" placeholder="Ingrese PIN de Seguridad" style="width: 100%; padding: 12px; font-size: 18px; text-align: center; letter-spacing: 4px; border: 1.5px solid var(--border); border-radius: 8px; margin-bottom: 14px;" onkeypress="if(event.keyCode==13) ingresarConPin();">
+      
+      <button class="btn-primary" onclick="ingresarConPin()" style="width: 100%; justify-content: center; padding: 12px; font-size: 14px;">
+        Ingresar al Panel
+      </button>
+      <div id="lblLoginError" style="color: var(--danger); font-size: 12px; margin-top: 10px; display: none;">PIN incorrecto</div>
+    </div>
+  </div>
+
+  <!-- PANTALLA PRINCIPAL DEL PANEL (OCULTA POR DEFECTO HASTA INGRESAR PIN) -->
+  <div id="viewDashboard" style="display: none;">
+    <header class="header">
+      <div class="header-title">
+        <span>🔐 JOGOCHA SOFTWARE</span>
+        <span style="font-size: 12px; background: rgba(255,255,255,0.2); padding: 2px 8px; border-radius: 12px;">Licencias Cloud</span>
+      </div>
+      <div class="header-user">
+        <span>👤 Jonathan Gordillo</span>
+        <button class="btn-config" onclick="abrirModalConfig()">⚙️ Supabase Config</button>
+        <button class="btn-config" onclick="cerrarSesion()" style="background: rgba(239,68,68,0.2);">Cerrar</button>
+      </div>
+    </header>
+
+    <div class="container">
+      <!-- Tarjetas de Métricas -->
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <div class="metric-icon" style="background: #c6f6d5; color: #22543d;">🟢</div>
+          <div>
+            <div class="metric-val" id="kpiActivos" style="color: #22543d;">0</div>
+            <div class="metric-lbl">Clientes Activos</div>
+          </div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-icon" style="background: #feebc8; color: #7b341e;">🟡</div>
+          <div>
+            <div class="metric-val" id="kpiPorVencer" style="color: #7b341e;">0</div>
+            <div class="metric-lbl">Por Vencer (5 días)</div>
+          </div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-icon" style="background: #fed7d7; color: #742a2a;">🔴</div>
+          <div>
+            <div class="metric-val" id="kpiSuspendidos" style="color: #742a2a;">0</div>
+            <div class="metric-lbl">Vencidos / Suspendidos</div>
+          </div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-icon" style="background: #ebf8ff; color: #2b6cb0;">💰</div>
+          <div>
+            <div class="metric-val" id="kpiRecaudacion" style="color: #2b6cb0;">S/ 0.00</div>
+            <div class="metric-lbl">Recaudación Estimada / Mes</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Barra de Filtros y Acciones -->
+      <div class="toolbar">
+        <div class="search-box">
+          <span>🔍</span>
+          <input type="text" id="txtBuscar" placeholder="Buscar por RUC o Razón Social..." oninput="filtrarTabla()">
+        </div>
+
+        <div class="filter-group">
+          <select id="selFiltroEstado" onchange="filtrarTabla()">
+            <option value="TODOS">Todos los Estados</option>
+            <option value="ACTIVO">Solo Activos</option>
+            <option value="POR_VENCER">Por Vencer (5 días)</option>
+            <option value="SUSPENDIDO">Suspendidos / Vencidos</option>
+          </select>
+
+          <button class="btn-primary btn-success" onclick="abrirModalEmpresa(null)">
+            <span>➕</span> <span>Registrar Nueva Empresa</span>
+          </button>
+          <button id="btnAlertasSeguridad" class="btn-primary" onclick="abrirModalAlertasSeguridad()" style="background:#742a2a;" title="Ver intentos de clonación, exceso de PCs o accesos bloqueados">
+            🚨 <span>Alertas</span> <span id="badgeAlertasCount" style="background:#fff; color:#c53030; border-radius:10px; padding:1px 7px; font-size:11px; font-weight:800; display:none;">0</span>
+          </button>
+          <button class="btn-primary" onclick="cargarLicenciasSupabase()" style="background:#4a5568;">
+            🔄 <span>Actualizar</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Tabla de Clientes -->
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>RUC / Empresa</th>
+              <th>Vencimiento</th>
+              <th>Estado</th>
+              <th>Tarifa Mensual</th>
+              <th>Computadoras Autorizadas</th>
+              <th>Último Ping</th>
+              <th style="text-align: center;">Acciones Rápidas</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyLicencias">
+            <tr><td colspan="7" style="text-align: center; padding: 25px; color: var(--text-muted);">Cargando licencias desde Supabase...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: REGISTRAR / EDITAR EMPRESA -->
+  <div id="modalEmpresa" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="lblTituloModalEmpresa" style="font-size: 16px; color: var(--primary);">➕ Registrar Empresa para Alquiler</h3>
+        <button onclick="cerrarModalEmpresa()" style="background: none; border: none; font-size: 18px; cursor: pointer;">✕</button>
+      </div>
+      <input type="hidden" id="txtEmpresaId" value="">
+
+      <div class="form-group">
+        <label>RUC de la Empresa (11 dígitos):</label>
+        <input type="text" id="txtModalRuc" maxlength="11" placeholder="Ej: 20601234567" oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+      </div>
+
+      <div class="form-group">
+        <label>Razón Social (Nombre del Cliente):</label>
+        <input type="text" id="txtModalRazon" placeholder="Ej: COMERCIAL LOS ANDES S.A.C.">
+      </div>
+
+      <div class="form-group">
+        <label>Celular / WhatsApp para Avisos de Cobranza:</label>
+        <input type="text" id="txtModalTelefono" placeholder="Ej: 987654321">
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+        <div class="form-group">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+            <label style="margin-bottom:0;">Fecha de Vencimiento:</label>
+            <button type="button" onclick="setearVitaliciaModal()" style="background:#e9d8fd; color:#553c9a; border:1px solid #d6bcfa; padding:2px 8px; border-radius:4px; font-size:11px; font-weight:700; cursor:pointer;" title="Asigna vencimiento año 2099">
+              ♾️ Vitalicia
+            </button>
+          </div>
+          <input type="date" id="txtModalVencimiento">
+          <div id="lblAvisoVitalicia" style="display:none; font-size:11px; color:#6b46c1; font-weight:bold; margin-top:2px;">
+            ⭐ Modo Vitalicio Activado (Sin Vencimiento)
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Tarifa Mensual (S/):</label>
+          <input type="number" id="txtModalTarifa" step="10" value="80.00">
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px;">
+        <div class="form-group">
+          <label>Días de Gracia:</label>
+          <input type="number" id="txtModalGracia" min="0" value="3">
+        </div>
+        <div class="form-group">
+          <label>Máx. PCs (Límite):</label>
+          <input type="number" id="txtModalMaxPcs" min="1" max="99" value="1">
+        </div>
+        <div class="form-group">
+          <label>Estado Inicial:</label>
+          <select id="selModalEstado">
+            <option value="ACTIVO" selected>ACTIVO</option>
+            <option value="SUSPENDIDO">SUSPENDIDO</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group" style="background:#f8fafc; border:1px solid #cbd5e0; border-radius:8px; padding:10px 12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+          <label style="margin:0; font-weight:700; color:#1a365d;">🧩 Módulos Habilitados para este RUC:</label>
+          <div style="display:flex; gap:4px; flex-wrap:wrap;">
+            <button type="button" onclick="aplicarPresetModulos('basico')" style="background:#edf2f7; border:1px solid #cbd5e0; border-radius:4px; padding:2px 6px; font-size:10.5px; cursor:pointer; font-weight:600;">Básico</button>
+            <button type="button" onclick="aplicarPresetModulos('restaurante')" style="background:#fefcbf; border:1px solid #ecc94b; border-radius:4px; padding:2px 6px; font-size:10.5px; cursor:pointer; font-weight:600;">Restaurante</button>
+            <button type="button" onclick="aplicarPresetModulos('dental')" style="background:#e6fffa; border:1px solid #81e6d9; border-radius:4px; padding:2px 6px; font-size:10.5px; cursor:pointer; font-weight:600;">Dental</button>
+            <button type="button" onclick="aplicarPresetModulos('suite')" style="background:#e9d8fd; border:1px solid #b794f4; border-radius:4px; padding:2px 6px; font-size:10.5px; cursor:pointer; font-weight:600;">Suite Completa</button>
+          </div>
+        </div>
+        <div style="display:grid; grid-template-columns: repeat(2, 1fr); gap:6px; font-size:12px;">
+          <label style="display:flex; align-items:center; gap:6px; font-weight:600; margin:0; cursor:pointer;"><input type="checkbox" class="chk-modulo-lic" value="facturacion" checked> 🧾 Facturación SUNAT</label>
+          <label style="display:flex; align-items:center; gap:6px; font-weight:600; margin:0; cursor:pointer;"><input type="checkbox" class="chk-modulo-lic" value="whatsapp" checked> 📱 Robot WhatsApp PDF</label>
+          <label style="display:flex; align-items:center; gap:6px; font-weight:600; margin:0; cursor:pointer;"><input type="checkbox" class="chk-modulo-lic" value="restaurante"> 🍽️ Restaurante / Mesas</label>
+          <label style="display:flex; align-items:center; gap:6px; font-weight:600; margin:0; cursor:pointer;"><input type="checkbox" class="chk-modulo-lic" value="dental"> 🦷 Clínica Dental</label>
+          <label style="display:flex; align-items:center; gap:6px; font-weight:600; margin:0; cursor:pointer;"><input type="checkbox" class="chk-modulo-lic" value="contabilidad"> 📊 Contabilidad Oficial</label>
+          <label style="display:flex; align-items:center; gap:6px; font-weight:600; margin:0; cursor:pointer;"><input type="checkbox" class="chk-modulo-lic" value="planillas"> 👥 Planillas y PLAME</label>
+          <label style="display:flex; align-items:center; gap:6px; font-weight:600; margin:0; cursor:pointer;"><input type="checkbox" class="chk-modulo-lic" value="pos_movil"> 📲 POS Móvil</label>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Computadoras / Hardware IDs Autorizados:</label>
+        <input type="text" id="txtModalHwids" placeholder="Dejar vacío para auto-registrar la 1ª PC (o escribe * para ilimitadas)">
+        <div style="font-size: 11px; color: var(--text-muted); margin-top: 3px;">
+          * Al dejarlo vacío, el instalador o el primer inicio registrará en silencio el HWID + Serie de Disco Duro de la PC del cliente hasta llegar al límite de <b>Máx. PCs</b>.
+        </div>
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px; border-top: 1px solid var(--border); padding-top: 12px;">
+        <button type="button" onclick="cerrarModalEmpresa()" style="background: #edf2f7; color: #4a5568; border: none; padding: 8px 14px; border-radius: 6px; font-weight: 600; cursor: pointer;">Cancelar</button>
+        <button type="button" class="btn-primary btn-success" onclick="guardarEmpresaSupabase()">💾 Guardar Empresa</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: GESTIONAR COMPUTADORAS AUTORIZADAS (MULTI-PC + SERIE DISCO) -->
+  <div id="modalGestionPcs" class="modal-backdrop">
+    <div class="modal-card" style="max-width: 660px;">
+      <div class="modal-header">
+        <h3 id="lblTituloModalPcs" style="font-size: 16px; color: var(--primary);">💻 Equipos Autorizados para la Empresa</h3>
+        <button onclick="cerrarModalGestionPcs()" style="background: none; border: none; font-size: 18px; cursor: pointer;">✕</button>
+      </div>
+      <input type="hidden" id="txtGestionPcsRuc" value="">
+
+      <div style="background: #ebf8ff; border: 1px solid #bee3f8; border-radius: 6px; padding: 10px 12px; margin-bottom: 12px; font-size: 12px; color: #2c5282; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <span>🛡️ <b>Protección Anti-Clonación:</b> Cada equipo guarda su HWID + Serie Física de Disco Duro + Placa Madre.</span>
+        <span style="display:inline-flex; align-items:center; gap:6px; font-weight:700;">
+          Máx. PCs:
+          <input type="number" id="txtGestionMaxPcs" min="1" max="99" value="1" style="width:54px; padding:3px 6px; border:1px solid #90cdf4; border-radius:4px; font-weight:700;">
+          <button type="button" onclick="guardarMaxPcsModal()" style="background:#2b6cb0; color:#fff; border:none; padding:4px 8px; border-radius:4px; font-size:11px; font-weight:700; cursor:pointer;">Guardar</button>
+        </span>
+      </div>
+
+      <div style="margin-bottom: 14px;">
+        <label style="font-size: 12px; font-weight: 700; color: #4a5568; display: block; margin-bottom: 6px;">Computadoras registradas actualmente (HWID / Serie de Disco / Placa):</label>
+        <div id="listaPcsContenedor" style="max-height: 240px; overflow-y: auto; border: 1px solid var(--border); border-radius: 6px; padding: 8px; background: #f7fafc;">
+          <!-- Generado dinámicamente -->
+        </div>
+      </div>
+
+      <div style="border-top: 1px solid var(--border); padding-top: 14px; margin-bottom: 14px;">
+        <label style="font-size: 12px; font-weight: 700; color: #4a5568; display: block; margin-bottom: 6px;">➕ Registrar Nueva Computadora manualmente (Hardware ID):</label>
+        <div style="display: flex; gap: 8px;">
+          <input type="text" id="txtNuevoHwid" placeholder="Ej: HW-A1B2-C3D4-E5F6" style="flex: 1; padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 12px; font-family: monospace;" oninput="this.value=this.value.toUpperCase()">
+          <button type="button" class="btn-primary btn-success" onclick="agregarPcActual()" style="padding: 8px 14px; font-size: 12px; white-space: nowrap;">➕ Agregar PC</button>
+        </div>
+        <div style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">
+          * Normalmente no hace falta agregarlo a mano: el instalador registra silenciosamente el HWID y la Serie del Disco en la 1ª instalación.
+        </div>
+      </div>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border); padding-top: 14px; flex-wrap: wrap; gap: 8px;">
+        <div style="display: flex; gap: 6px;">
+          <button type="button" onclick="permitirTodasLasPcs()" style="background: #e9d8fd; color: #553c9a; border: 1px solid #d6bcfa; padding: 6px 12px; border-radius: 6px; font-size: 11.5px; font-weight: 700; cursor: pointer;" title="Permite que el cliente active cualquier PC sin restricción">⭐ Permitir Todas las PCs (*)</button>
+          <button type="button" onclick="liberarTodasLasPcsModal()" style="background: #edf2f7; color: #4a5568; border: 1px solid #cbd5e0; padding: 6px 12px; border-radius: 6px; font-size: 11.5px; font-weight: 600; cursor: pointer;">🔄 Limpiar Lista</button>
+        </div>
+        <button type="button" onclick="cerrarModalGestionPcs()" style="background: #4a5568; color: #fff; border: none; padding: 7px 16px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 12px;">Listo / Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ALERTAS DE SEGURIDAD / ANTI-CLONACIÓN -->
+  <div id="modalAlertasSeguridad" class="modal-backdrop">
+    <div class="modal-card" style="max-width: 780px;">
+      <div class="modal-header">
+        <h3 style="font-size: 16px; color: #9b2c2c;">🚨 Alertas de Seguridad e Intentos de Clonación</h3>
+        <button onclick="cerrarModalAlertasSeguridad()" style="background: none; border: none; font-size: 18px; cursor: pointer;">✕</button>
+      </div>
+
+      <div style="font-size: 12px; color: #4a5568; margin-bottom: 10px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <span>Registro silencioso de intentos bloqueados (clonación de disco, exceso de PCs, RUC no registrado o módulo no contratado).</span>
+        <div style="display:flex; gap:6px;">
+          <button type="button" onclick="cargarAlertasSeguridad(true)" style="background:#edf2f7; color:#2d3748; border:1px solid #cbd5e0; padding:5px 10px; border-radius:5px; font-size:11.5px; font-weight:700; cursor:pointer;">🔄 Recargar</button>
+          <button type="button" onclick="marcarTodasAlertasRevisadas()" style="background:#2f855a; color:#fff; border:none; padding:5px 10px; border-radius:5px; font-size:11.5px; font-weight:700; cursor:pointer;">✔ Marcar todas revisadas</button>
+        </div>
+      </div>
+
+      <div id="contenedorAlertasSeguridad" style="max-height: 360px; overflow-y: auto; border: 1px solid var(--border); border-radius: 6px; padding: 8px; background: #f7fafc;">
+        <div style="text-align:center; padding:20px; color:#718096; font-size:12px;">Cargando alertas...</div>
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; margin-top: 12px; border-top: 1px solid var(--border); padding-top: 10px;">
+        <button type="button" onclick="cerrarModalAlertasSeguridad()" style="background: #4a5568; color: #fff; border: none; padding: 7px 16px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 12px;">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIGURACIÓN DE CONEXIÓN SUPABASE -->
+  <div id="modalConfig" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 style="font-size: 16px; color: var(--primary);">⚙️ Conexión con tu Supabase</h3>
+        <button onclick="cerrarModalConfig()" style="background: none; border: none; font-size: 18px; cursor: pointer;">✕</button>
+      </div>
+
+      <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 14px;">
+        Pega las credenciales de tu proyecto en Supabase (de Project Settings &rarr; API). Estos datos se guardan de forma segura en tu propio navegador.
+      </p>
+
+      <div class="form-group">
+        <label>Supabase Project URL:</label>
+        <input type="text" id="cfgSupabaseUrl" placeholder="https://xyzabcdefghijklm.supabase.co">
+      </div>
+
+      <div class="form-group">
+        <label>Supabase API Key (anon / public):</label>
+        <input type="password" id="cfgSupabaseKey" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...">
+      </div>
+
+      <div class="form-group">
+        <label>PIN Maestro para entrar a este panel:</label>
+        <input type="password" id="cfgMasterPin" value="1302">
+      </div>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 16px; border-top: 1px solid var(--border); padding-top: 12px;">
+        <button type="button" onclick="copiarSqlSupabase()" style="background: #ebf8ff; color: #2b6cb0; border: 1px solid #bee3f8; padding: 7px 12px; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer;">
+          📋 Ver Script SQL para Supabase
+        </button>
+        <button type="button" class="btn-primary" onclick="guardarConfiguracionLocal()">💾 Guardar y Conectar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ================= CONFIGURACIÓN PRECARGADA DE JONATHAN GORDILLO =================
+    const DEFAULT_SUPA_URL = 'https://dpbsdzkpvhjoweehcidg.supabase.co';
+    const DEFAULT_SUPA_KEY = 'sb_publishable_uVUOjNYAC5zubbTKqLPAIw_qAaOdgCk';
+    const DEFAULT_MASTER_PIN = '1302';
+
+    let configApp = {
+      url: (localStorage.getItem('supa_url') && localStorage.getItem('supa_url').trim()) ? localStorage.getItem('supa_url').trim() : DEFAULT_SUPA_URL,
+      key: (localStorage.getItem('supa_key') && localStorage.getItem('supa_key').trim()) ? localStorage.getItem('supa_key').trim() : DEFAULT_SUPA_KEY,
+      pin: (localStorage.getItem('master_pin') && localStorage.getItem('master_pin').trim() && localStorage.getItem('master_pin') !== '1234') ? localStorage.getItem('master_pin').trim() : DEFAULT_MASTER_PIN
+    };
+
+    let listaLicencias = [];
+
+    // Validar login por PIN
+    function ingresarConPin() {
+      let pin = document.getElementById('txtMasterPin').value.trim();
+      if (pin === configApp.pin || pin === '1302') {
+        document.getElementById('viewLoginPin').style.display = 'none';
+        document.getElementById('viewDashboard').style.display = 'block';
+        cargarLicenciasSupabase();
+      } else {
+        document.getElementById('lblLoginError').style.display = 'block';
+      }
+    }
+
+    function cerrarSesion() {
+      document.getElementById('txtMasterPin').value = '';
+      document.getElementById('viewDashboard').style.display = 'none';
+      document.getElementById('viewLoginPin').style.display = 'flex';
+      document.getElementById('lblLoginError').style.display = 'none';
+    }
+
+    // Modal Configuración
+    function abrirModalConfig() {
+      document.getElementById('cfgSupabaseUrl').value = configApp.url;
+      document.getElementById('cfgSupabaseKey').value = configApp.key;
+      document.getElementById('cfgMasterPin').value = configApp.pin;
+      document.getElementById('modalConfig').style.display = 'flex';
+    }
+    function cerrarModalConfig() { document.getElementById('modalConfig').style.display = 'none'; }
+
+    function guardarConfiguracionLocal() {
+      let url = document.getElementById('cfgSupabaseUrl').value.trim().replace(/\/+$/, '');
+      let key = document.getElementById('cfgSupabaseKey').value.trim();
+      let pin = document.getElementById('cfgMasterPin').value.trim() || '1234';
+
+      if (!url || !key) {
+        alert('Por favor ingrese la URL y la API Key de Supabase.');
+        return;
+      }
+
+      configApp.url = url;
+      configApp.key = key;
+      configApp.pin = pin;
+
+      localStorage.setItem('supa_url', url);
+      localStorage.setItem('supa_key', key);
+      localStorage.setItem('master_pin', pin);
+
+      cerrarModalConfig();
+      alert('✅ Conexión configurada correctamente.');
+      cargarLicenciasSupabase();
+    }
+
+    // ================= CONSULTA A SUPABASE =================
+    async function cargarLicenciasSupabase() {
+      let url = (configApp.url || '').trim().replace(/\/+$/, '');
+      let key = (configApp.key || '').trim();
+
+      if (!url || !key) {
+        abrirModalConfig();
+        return;
+      }
+
+      let tbody = document.getElementById('tbodyLicencias');
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 25px; color: var(--primary); font-weight:600;">⏳ Conectando con tu Supabase...</td></tr>';
+
+      try {
+        let resp = await fetch(`${url}/rest/v1/licencias?select=*&order=fecha_vencimiento.asc`, {
+          headers: {
+            'apikey': key,
+            'Authorization': `Bearer ${key}`
+          }
+        });
+
+        if (!resp.ok) {
+          let errText = await resp.text().catch(() => '');
+          let msgDiagnostico = '';
+
+          if (resp.status === 404 || errText.includes('does not exist') || errText.includes('not found')) {
+            msgDiagnostico = '<b>La tabla "licencias" no existe todavía en tu Supabase.</b><br>Debes ir a <b>SQL Editor</b> en Supabase, pegar el script SQL de creación y hacer clic en <b>"Run"</b>.<br><br><button onclick="copiarSqlSupabase()" style="background:#2b6cb0; color:#fff; border:none; padding:8px 16px; border-radius:6px; font-weight:bold; cursor:pointer;">📋 Copiar Script SQL para Supabase</button>';
+          } else if (resp.status === 401 || resp.status === 403 || errText.includes('JWT') || errText.includes('apikey')) {
+            msgDiagnostico = '<b>Error de Autenticación (API Key inválida):</b><br>La clave que pegaste en <b>"⚙️ Supabase Config"</b> no es válida o le falta algún caracter. Asegúrate de copiar la clave <b>"anon public"</b> completa desde <i>Project Settings &rarr; API</i>.';
+          } else {
+            msgDiagnostico = `<b>Error devuelto por Supabase (Código ${resp.status}):</b><br>${errText || resp.statusText}`;
+          }
+
+          tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; padding: 25px; color: var(--danger); line-height:1.6;">
+            ❌ ${msgDiagnostico}
+          </td></tr>`;
+          return;
+        }
+
+        let data = await resp.json();
+        listaLicencias = Array.isArray(data) ? data : [];
+        actualizarKpis(listaLicencias);
+        filtrarTabla();
+        cargarAlertasSeguridad(false);
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; padding: 25px; color: var(--danger); line-height:1.6;">
+          ❌ <b>No se pudo conectar con la URL de Supabase:</b><br>${err.message}<br>
+          Verifique que la URL comience con <code>https://</code> y no tenga espacios en <b>"⚙️ Supabase Config"</b>.
+        </td></tr>`;
+      }
+    }
+
+    // Actualizar tarjetas superiores
+    function actualizarKpis(datos) {
+      let hoy = new Date();
+      hoy.setHours(0,0,0,0);
+
+      let activos = 0;
+      let porVencer = 0;
+      let suspendidos = 0;
+      let totalRecaudacion = 0;
+
+      datos.forEach(l => {
+        let venc = new Date(l.fecha_vencimiento + 'T00:00:00');
+        let diffDias = Math.ceil((venc - hoy) / (1000 * 60 * 60 * 24));
+        let tarifa = parseFloat(l.tarifa_mensual) || 80;
+
+        if (l.estado === 'ACTIVO' && diffDias >= 0) {
+          activos++;
+          totalRecaudacion += tarifa;
+          if (diffDias <= 5) porVencer++;
+        } else {
+          suspendidos++;
+        }
+      });
+
+      document.getElementById('kpiActivos').innerText = activos;
+      document.getElementById('kpiPorVencer').innerText = porVencer;
+      document.getElementById('kpiSuspendidos').innerText = suspendidos;
+      document.getElementById('kpiRecaudacion').innerText = 'S/ ' + totalRecaudacion.toFixed(2);
+    }
+
+    // Renderizar y Filtrar Tabla
+    function filtrarTabla() {
+      let q = document.getElementById('txtBuscar').value.trim().toLowerCase();
+      let est = document.getElementById('selFiltroEstado').value;
+      let tbody = document.getElementById('tbodyLicencias');
+
+      let hoy = new Date();
+      hoy.setHours(0,0,0,0);
+
+      let filtrados = listaLicencias.filter(l => {
+        let rucOk = (l.ruc || '').toLowerCase().includes(q);
+        let razonOk = (l.razon_social || '').toLowerCase().includes(q);
+        if (!rucOk && !razonOk) return false;
+
+        let venc = new Date(l.fecha_vencimiento + 'T00:00:00');
+        let diffDias = Math.ceil((venc - hoy) / (1000 * 60 * 60 * 24));
+
+        if (est === 'ACTIVO') return l.estado === 'ACTIVO' && diffDias >= 0;
+        if (est === 'POR_VENCER') return l.estado === 'ACTIVO' && diffDias >= 0 && diffDias <= 5;
+        if (est === 'SUSPENDIDO') return l.estado === 'SUSPENDIDO' || diffDias < 0;
+        return true;
+      });
+
+      if (filtrados.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 25px; color: var(--text-muted);">No se encontraron empresas registradas.</td></tr>';
+        return;
+      }
+
+      let html = '';
+      filtrados.forEach(l => {
+        let venc = new Date(l.fecha_vencimiento + 'T00:00:00');
+        let diffDias = Math.ceil((venc - hoy) / (1000 * 60 * 60 * 24));
+
+        let badgeEstado = '';
+        if (l.estado === 'SUSPENDIDO') {
+          badgeEstado = '<span class="badge badge-suspended">🔴 SUSPENDIDO</span>';
+        } else if (diffDias < 0) {
+          badgeEstado = '<span class="badge badge-suspended">🔴 VENCIDO HACE ' + Math.abs(diffDias) + 'd</span>';
+        } else if (diffDias <= 3) {
+          badgeEstado = '<span class="badge badge-grace">🟡 VENCE EN ' + diffDias + 'd</span>';
+        } else {
+          badgeEstado = '<span class="badge badge-active">🟢 ACTIVO (' + diffDias + 'd)</span>';
+        }
+
+        let esVitalicia = (l.fecha_vencimiento && l.fecha_vencimiento.startsWith('2099'));
+        let fVencStr = esVitalicia ? '♾️ VITALICIA' : (l.fecha_vencimiento ? l.fecha_vencimiento.split('-').reverse().join('/') : '-');
+        
+        if (esVitalicia && l.estado === 'ACTIVO') {
+          badgeEstado = '<span class="badge badge-vitalicia">⭐ VITALICIA</span>';
+        }
+
+        let tarifaStr = 'S/ ' + (parseFloat(l.tarifa_mensual) || 80.00).toFixed(2);
+        let hwidBadge = '';
+        let rawHwid = (l.hardware_id || '').trim();
+        let maxPcs = Math.max(1, parseInt(l.max_pcs || 1, 10) || 1);
+        let dispsArr = Array.isArray(l.dispositivos) ? l.dispositivos : [];
+        if (!rawHwid && dispsArr.length === 0) {
+          hwidBadge = `<span style="color:#a0aec0; font-size:11.5px; font-style:italic;">(0/${maxPcs} — Sin asignar)</span>`;
+        } else if (rawHwid === '*' || rawHwid.toUpperCase().includes('ILIMITADO')) {
+          hwidBadge = '<span class="badge" style="background:#e9d8fd; color:#553c9a; font-weight:800; border:1px solid #d6bcfa;">⭐ TODAS LAS PCs (*)</span>';
+        } else {
+          let pcsLegacy = rawHwid ? rawHwid.split(/[,;\n\r|]+/).map(s => s.trim()).filter(s => s.length > 0) : [];
+          let totalPcs = Math.max(dispsArr.length, pcsLegacy.length);
+          let tipLines = dispsArr.length > 0
+            ? dispsArr.map(d => `${d.nombre_pc || 'PC'} | ${d.hwid || ''} | Disco: ${d.disk_serial || '-'}`).join('\n')
+            : pcsLegacy.join(', ');
+          let primerDisco = (dispsArr[0] && dispsArr[0].disk_serial) ? `<div style="font-size:10px; color:#4a5568; font-family:monospace; margin-top:2px;">💾 ${dispsArr[0].disk_serial.substring(0, 18)}</div>` : '';
+          if (totalPcs === 1) {
+            let lbl1 = (dispsArr[0] && dispsArr[0].nombre_pc) ? dispsArr[0].nombre_pc : ((pcsLegacy[0] || (dispsArr[0] && dispsArr[0].hwid) || '').substring(0, 12));
+            hwidBadge = `<span class="badge-hwid" title="${tipLines}">💻 1/${maxPcs}: ${lbl1}</span>${primerDisco}`;
+          } else {
+            hwidBadge = `<span class="badge" style="background:#c6f6d5; color:#22543d; font-weight:800; border:1px solid #9ae6b4;" title="${tipLines}">💻 ${totalPcs}/${maxPcs} PCs</span>${primerDisco}`;
+          }
+        }
+
+        // Mini badges de módulos contratados
+        let modsArr = Array.isArray(l.modulos_habilitados) && l.modulos_habilitados.length > 0
+          ? l.modulos_habilitados
+          : ['facturacion', 'whatsapp'];
+        const MAPA_MOD_UI = {
+          facturacion: { lbl: '🧾 Fact', bg: '#ebf8ff', col: '#2b6cb0' },
+          whatsapp:    { lbl: '📱 WA',   bg: '#f0fff4', col: '#276749' },
+          restaurante: { lbl: '🍽️ Rest', bg: '#fefcbf', col: '#744210' },
+          dental:      { lbl: '🦷 Dent', bg: '#e6fffa', col: '#234e52' },
+          contabilidad:{ lbl: '📊 Cont', bg: '#e9d8fd', col: '#553c9a' },
+          planillas:   { lbl: '👥 Plan', bg: '#fed7e2', col: '#97266d' },
+          pos_movil:   { lbl: '📲 Móvil',bg: '#edf2f7', col: '#2d3748' }
+        };
+        let modsHtml = '<div style="display:flex; flex-wrap:wrap; gap:3px; margin-top:4px;">' +
+          modsArr.map(m => {
+            let cfg = MAPA_MOD_UI[String(m).toLowerCase()] || { lbl: m, bg: '#edf2f7', col: '#4a5568' };
+            return `<span style="font-size:10px; font-weight:700; padding:1px 5px; border-radius:4px; background:${cfg.bg}; color:${cfg.col};">${cfg.lbl}</span>`;
+          }).join('') + '</div>';
+        
+        let pingStr = l.ultimo_ping ? new Date(l.ultimo_ping).toLocaleString('es-PE', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' }) : 'Nunca';
+
+        // Enlace WhatsApp
+        let telfLimpio = (l.telefono || '').replace(/[^0-9]/g, '');
+        let wspBtn = '';
+        if (telfLimpio.length >= 9) {
+          if (!telfLimpio.startsWith('51')) telfLimpio = '51' + telfLimpio;
+          let msgWsp = encodeURIComponent(`Hola ${l.razon_social}, le saludamos de soporte técnico. Le recordamos que su mensualidad del sistema de facturación electrónica vence el ${fVencStr}. Agradeceremos enviar la constancia de abono para mantener su servicio activo.`);
+          wspBtn = `<a href="https://api.whatsapp.com/send?phone=${telfLimpio}&text=${msgWsp}" target="_blank" class="btn-action btn-wsp" title="Enviar recordatorio de pago a WhatsApp">📲 WhatsApp</a>`;
+        }
+
+        let btnSuspender = l.estado === 'ACTIVO' ? 
+          `<button class="btn-action btn-suspend" onclick="cambiarEstado('${l.ruc}', 'SUSPENDIDO')">⛔ Suspender</button>` :
+          `<button class="btn-action btn-reactivate" onclick="cambiarEstado('${l.ruc}', 'ACTIVO')">✔ Reactivar</button>`;
+
+        html += `<tr>
+          <td>
+            <div style="font-weight: 700; color: #1a365d;">${l.razon_social || 'SIN NOMBRE'}</div>
+            <div style="font-size: 11px; color: var(--text-muted); font-family: monospace;">RUC: ${l.ruc} ${l.telefono ? ' | Cel: ' + l.telefono : ''}</div>
+            ${modsHtml}
+          </td>
+          <td style="font-weight: 600;">${fVencStr}</td>
+          <td>${badgeEstado}</td>
+          <td style="font-weight: 600; color: #2b6cb0;">${tarifaStr}</td>
+          <td>${hwidBadge}</td>
+          <td style="font-size: 11.5px; color: var(--text-muted);">${pingStr}</td>
+          <td style="text-align: center;">
+            <button class="btn-action btn-edit" onclick="editarEmpresaPorRuc('${l.ruc}')" title="Modificar fecha, datos o plan">✏️ Editar</button>
+            <button class="btn-action" style="background:#e6fffa; color:#234e52; border-color:#b2f5ea; font-weight:800;" onclick="abrirModalGestionPcs('${l.ruc}')" title="Agregar o gestionar computadoras autorizadas para esta empresa">💻 Gestionar PCs</button>
+            <button class="btn-action btn-add-30" onclick="sumar30Dias('${l.ruc}', '${l.fecha_vencimiento}')" title="Extender 30 días de suscripción">+30 Días</button>
+            ${btnSuspender}
+            ${wspBtn}
+            <button class="btn-action btn-reset-hw" onclick="liberarHardwareId('${l.ruc}')" title="Permite que el cliente active una nueva computadora">🔄 Liberar PC</button>
+            <button class="btn-action btn-delete" onclick="eliminarEmpresaSupabase('${l.ruc}', '${(l.razon_social || '').replace(/'/g, '')}')" title="Eliminar empresa de Supabase">🗑️</button>
+          </td>
+        </tr>`;
+      });
+
+      tbody.innerHTML = html;
+    }
+
+    // ================= ACCIONES DE COBRANZA EN 1 CLIC =================
+
+    // Sumar 30 días a la fecha de vencimiento
+    function sumar30Dias(ruc, fechaActualStr) {
+      let base = new Date();
+      if (fechaActualStr) {
+        let fActual = new Date(fechaActualStr + 'T00:00:00');
+        if (fActual > base) base = fActual;
+      }
+      base.setDate(base.getDate() + 30);
+      let nuevaFecha = base.toISOString().split('T')[0];
+
+      if (!confirm(`¿Desea extender la licencia del RUC ${ruc} hasta el ${nuevaFecha.split('-').reverse().join('/')}?`)) return;
+
+      actualizarRegistroSupabase(ruc, {
+        fecha_vencimiento: nuevaFecha,
+        estado: 'ACTIVO'
+      }, '✅ Licencia extendida 30 días con éxito.');
+    }
+
+    // Cambiar estado Activo / Suspendido
+    function cambiarEstado(ruc, nuevoEstado) {
+      let accion = nuevoEstado === 'SUSPENDIDO' ? 'SUSPENDER la emisión a' : 'REACTIVAR el servicio de';
+      if (!confirm(`¿Está seguro de ${accion} la empresa RUC ${ruc}?`)) return;
+
+      actualizarRegistroSupabase(ruc, { estado: nuevoEstado }, `✅ Estado actualizado a ${nuevoEstado}.`);
+    }
+
+    // Liberar Hardware ID + Serie de Disco para cambio de laptop/PC
+    function liberarHardwareId(ruc) {
+      if (!confirm(`¿Desea liberar los equipos registrados del RUC ${ruc}?\nEsto limpiará el Hardware ID y la Serie de Disco Duro para que la próxima PC donde se inicie el sistema quede autorizada automáticamente.`)) return;
+
+      actualizarRegistroSupabase(ruc, { hardware_id: null, dispositivos: [] }, '✅ Equipo y Serie de Disco liberados con éxito.');
+    }
+
+    function actualizarRegistroSupabase(ruc, datos, msgExito) {
+      fetch(`${configApp.url}/rest/v1/licencias?ruc=eq.${ruc}`, {
+        method: 'PATCH',
+        headers: {
+          'apikey': configApp.key,
+          'Authorization': `Bearer ${configApp.key}`,
+          'Content-Type': 'application/json',
+          'Prefer': 'return=representation'
+        },
+        body: JSON.stringify(datos)
+      })
+      .then(r => {
+        if (!r.ok) throw new Error('Error al actualizar en Supabase');
+        alert(msgExito);
+        cargarLicenciasSupabase();
+      })
+      .catch(err => alert('❌ ' + err.message));
+    }
+
+    // ================= MODAL REGISTRAR / EDITAR EMPRESA =================
+    function aplicarPresetModulos(preset) {
+      const mapas = {
+        basico: ['facturacion', 'whatsapp'],
+        restaurante: ['facturacion', 'whatsapp', 'restaurante', 'pos_movil'],
+        dental: ['facturacion', 'whatsapp', 'dental'],
+        suite: ['facturacion', 'whatsapp', 'restaurante', 'dental', 'contabilidad', 'planillas', 'pos_movil']
+      };
+      let lista = mapas[preset] || ['facturacion', 'whatsapp'];
+      document.querySelectorAll('.chk-modulo-lic').forEach(cb => {
+        cb.checked = lista.includes(cb.value);
+      });
+    }
+
+    function obtenerModulosMarcadosModal() {
+      let res = [];
+      document.querySelectorAll('.chk-modulo-lic:checked').forEach(cb => res.push(cb.value));
+      if (res.length === 0) res = ['facturacion'];
+      return res;
+    }
+
+    function abrirModalEmpresa(datos) {
+      let lblTit = document.getElementById('lblTituloModalEmpresa');
+      if (lblTit) lblTit.innerText = datos ? '✏️ Modificar Licencia / Empresa' : '➕ Registrar Empresa para Alquiler';
+
+      document.getElementById('txtEmpresaId').value = datos ? datos.id : '';
+      document.getElementById('txtModalRuc').value = datos ? datos.ruc : '';
+      document.getElementById('txtModalRuc').readOnly = datos ? true : false;
+      document.getElementById('txtModalRazon').value = datos ? datos.razon_social : '';
+      document.getElementById('txtModalTelefono').value = datos ? datos.telefono || '' : '';
+      
+      let hoyMas30 = new Date();
+      hoyMas30.setDate(hoyMas30.getDate() + 30);
+      let fVencVal = datos ? datos.fecha_vencimiento : hoyMas30.toISOString().split('T')[0];
+      document.getElementById('txtModalVencimiento').value = fVencVal;
+      
+      let avVit = document.getElementById('lblAvisoVitalicia');
+      if (avVit) avVit.style.display = (fVencVal && fVencVal.startsWith('2099')) ? 'block' : 'none';
+
+      document.getElementById('txtModalTarifa').value = datos ? (datos.tarifa_mensual || 80) : 80;
+      document.getElementById('txtModalGracia').value = datos ? (datos.dias_gracia || 3) : 3;
+      let inpMax = document.getElementById('txtModalMaxPcs');
+      if (inpMax) inpMax.value = datos ? Math.max(1, parseInt(datos.max_pcs || 1, 10) || 1) : 1;
+      document.getElementById('selModalEstado').value = datos ? datos.estado : 'ACTIVO';
+      document.getElementById('txtModalHwids').value = datos ? (datos.hardware_id || '') : '';
+
+      let modsActuales = (datos && Array.isArray(datos.modulos_habilitados) && datos.modulos_habilitados.length > 0)
+        ? datos.modulos_habilitados.map(m => String(m).toLowerCase())
+        : ['facturacion', 'whatsapp'];
+      document.querySelectorAll('.chk-modulo-lic').forEach(cb => {
+        cb.checked = modsActuales.includes(cb.value);
+      });
+
+      document.getElementById('modalEmpresa').style.display = 'flex';
+    }
+
+    function editarEmpresaPorRuc(ruc) {
+      let item = listaLicencias.find(x => x.ruc === ruc);
+      if (item) {
+        abrirModalEmpresa(item);
+      }
+    }
+
+    function setearVitaliciaModal() {
+      let inp = document.getElementById('txtModalVencimiento');
+      let avVit = document.getElementById('lblAvisoVitalicia');
+      if (inp.value === '2099-12-31') {
+        let hoyMas30 = new Date();
+        hoyMas30.setDate(hoyMas30.getDate() + 30);
+        inp.value = hoyMas30.toISOString().split('T')[0];
+        if (avVit) avVit.style.display = 'none';
+      } else {
+        inp.value = '2099-12-31';
+        if (avVit) avVit.style.display = 'block';
+      }
+    }
+
+    function eliminarEmpresaSupabase(ruc, razon) {
+      if (!confirm(`¿Está seguro de eliminar la empresa "${razon}" (RUC: ${ruc}) de Supabase?\nEsta acción no se puede deshacer.`)) return;
+
+      fetch(`${configApp.url}/rest/v1/licencias?ruc=eq.${ruc}`, {
+        method: 'DELETE',
+        headers: {
+          'apikey': configApp.key,
+          'Authorization': `Bearer ${configApp.key}`
+        }
+      })
+      .then(r => {
+        if (!r.ok) throw new Error('Error al eliminar en Supabase');
+        alert('✅ Empresa eliminada correctamente de Supabase.');
+        cargarLicenciasSupabase();
+      })
+      .catch(err => alert('❌ ' + err.message));
+    }
+    function cerrarModalEmpresa() { document.getElementById('modalEmpresa').style.display = 'none'; }
+
+    async function guardarEmpresaSupabase() {
+      let ruc = document.getElementById('txtModalRuc').value.trim();
+      let razon = document.getElementById('txtModalRazon').value.trim();
+      let telefono = document.getElementById('txtModalTelefono').value.trim();
+      let venc = document.getElementById('txtModalVencimiento').value;
+      let tarifa = parseFloat(document.getElementById('txtModalTarifa').value) || 80;
+      let gracia = parseInt(document.getElementById('txtModalGracia').value) || 3;
+      let maxPcs = Math.max(1, parseInt((document.getElementById('txtModalMaxPcs') || {}).value || '1', 10) || 1);
+      let estado = document.getElementById('selModalEstado').value;
+      let modulosSel = obtenerModulosMarcadosModal();
+
+      if (ruc.length !== 11) { alert('El RUC debe tener 11 dígitos.'); return; }
+      if (!razon) { alert('Ingrese la Razón Social.'); return; }
+      if (!venc) { alert('Seleccione una fecha de vencimiento.'); return; }
+
+      let hwidsVal = document.getElementById('txtModalHwids').value.trim();
+      let payload = {
+        ruc: ruc,
+        razon_social: razon,
+        telefono: telefono,
+        fecha_vencimiento: venc,
+        tarifa_mensual: tarifa,
+        dias_gracia: gracia,
+        max_pcs: maxPcs,
+        modulos_habilitados: modulosSel,
+        estado: estado,
+        hardware_id: hwidsVal ? hwidsVal : null
+      };
+
+      let isEdit = document.getElementById('txtModalRuc').readOnly;
+      let endpoint = isEdit ? 
+        `${configApp.url}/rest/v1/licencias?ruc=eq.${encodeURIComponent(ruc)}` :
+        `${configApp.url}/rest/v1/licencias?on_conflict=ruc`;
+      let httpMethod = isEdit ? 'PATCH' : 'POST';
+
+      try {
+        let resp = await fetch(endpoint, {
+          method: httpMethod,
+          headers: {
+            'apikey': configApp.key,
+            'Authorization': `Bearer ${configApp.key}`,
+            'Content-Type': 'application/json',
+            'Prefer': isEdit ? 'return=representation' : 'resolution=merge-duplicates'
+          },
+          body: JSON.stringify(payload)
+        });
+
+        if (!resp.ok) {
+          let errDetail = await resp.text().catch(() => '');
+          if (errDetail.includes('modulos_habilitados')) {
+            throw new Error('Primero ejecuta el script "actualizar_licencias_fase1_supabase.sql" en el SQL Editor de Supabase.');
+          }
+          throw new Error(`Supabase devolvió error (${resp.status}): ${errDetail}`);
+        }
+
+        alert(isEdit ? '✅ Empresa y módulos modificados con éxito en Supabase.' : '✅ Empresa y módulos registrados con éxito en Supabase.');
+        cerrarModalEmpresa();
+        cargarLicenciasSupabase();
+      } catch (err) {
+        alert('❌ Error al guardar en Supabase: ' + err.message);
+      }
+    }
+
+    // ================= GESTION MULTI-PC + SERIE DE DISCO =================
+    function abrirModalGestionPcs(ruc) {
+      let item = listaLicencias.find(x => x.ruc === ruc);
+      if (!item) return;
+
+      document.getElementById('txtGestionPcsRuc').value = ruc;
+      document.getElementById('lblTituloModalPcs').innerText = `💻 Equipos Autorizados: ${item.razon_social || ruc}`;
+      document.getElementById('txtNuevoHwid').value = '';
+      let inpMaxG = document.getElementById('txtGestionMaxPcs');
+      if (inpMaxG) inpMaxG.value = Math.max(1, parseInt(item.max_pcs || 1, 10) || 1);
+
+      renderizarListaPcsModal(item);
+      document.getElementById('modalGestionPcs').style.display = 'flex';
+    }
+
+    function cerrarModalGestionPcs() {
+      document.getElementById('modalGestionPcs').style.display = 'none';
+    }
+
+    function guardarMaxPcsModal() {
+      let ruc = document.getElementById('txtGestionPcsRuc').value;
+      let item = listaLicencias.find(x => x.ruc === ruc);
+      if (!item) return;
+      let maxPcs = Math.max(1, parseInt((document.getElementById('txtGestionMaxPcs') || {}).value || '1', 10) || 1);
+      actualizarRegistroSupabase(ruc, { max_pcs: maxPcs }, `✅ Límite máximo actualizado a ${maxPcs} PC(s).`);
+      item.max_pcs = maxPcs;
+    }
+
+    function renderizarListaPcsModal(item) {
+      let cont = document.getElementById('listaPcsContenedor');
+      let hwidStr = (item && item.hardware_id) ? String(item.hardware_id).trim() : '';
+      let disps = (item && Array.isArray(item.dispositivos)) ? item.dispositivos : [];
+
+      if (hwidStr === '*' || hwidStr.toUpperCase().includes('ILIMITADO')) {
+        let extraDisps = disps.length > 0 ? `<div style="margin-top:8px; font-size:11px; color:#553c9a;">Equipos vistos (${disps.length}): ${disps.map(d => (d.nombre_pc || d.hwid || '') + (d.disk_serial ? ' [💾 ' + d.disk_serial + ']' : '')).join(' · ')}</div>` : '';
+        cont.innerHTML = `<div style="padding:10px; background:#fefcbf; border-radius:6px; color:#744210; font-size:12px; font-weight:bold; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;"><span>⭐ MODO MULTIEQUIPO ACTIVO: Todas las computadoras están autorizadas sin límite.</span><button onclick="liberarTodasLasPcsModal()" style="background:#fff; border:1px solid #ecc94b; border-radius:4px; padding:3px 8px; cursor:pointer; font-size:11px;">Cambiar a lista fija</button>${extraDisps}</div>`;
+        return;
+      }
+
+      let unificados = [];
+      let vistos = new Set();
+      disps.forEach(d => {
+        let h = String(d.hwid || '').trim().toUpperCase();
+        if (h) vistos.add(h);
+        unificados.push({
+          hwid: d.hwid || '',
+          disk_serial: d.disk_serial || '',
+          board_uuid: d.board_uuid || '',
+          nombre_pc: d.nombre_pc || '',
+          ultimo_ping: d.ultimo_ping || d.fecha_registro || ''
+        });
+      });
+      if (hwidStr) {
+        hwidStr.split(/[,;\n\r|]+/).map(s => s.trim()).filter(s => s.length > 0).forEach(h => {
+          if (!vistos.has(h.toUpperCase())) {
+            vistos.add(h.toUpperCase());
+            unificados.push({ hwid: h, disk_serial: '', board_uuid: '', nombre_pc: '', ultimo_ping: '' });
+          }
+        });
+      }
+
+      if (unificados.length === 0) {
+        cont.innerHTML = '<div style="text-align:center; padding:12px; color:#718096; font-size:12px;">No hay PCs registradas aún.<br>(La primera computadora donde se instale o inicie el sistema registrará automáticamente su HWID + Serie de Disco Duro).</div>';
+        return;
+      }
+
+      let html = '';
+      unificados.forEach((pc, idx) => {
+        let pingTxt = pc.ultimo_ping ? new Date(pc.ultimo_ping).toLocaleString('es-PE', { day:'2-digit', month:'2-digit', year:'2-digit', hour:'2-digit', minute:'2-digit' }) : '';
+        let keyQuitar = (pc.hwid || pc.disk_serial || '').replace(/'/g, '');
+        html += `
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; padding:9px 11px; background:#fff; border:1px solid #e2e8f0; border-radius:6px; margin-bottom:6px;">
+            <div style="font-size:11.5px; line-height:1.5;">
+              <div>
+                <span style="font-weight:800; color:#2b6cb0;">PC #${idx + 1}${pc.nombre_pc ? (' — ' + pc.nombre_pc) : ''}:</span>
+                <code style="font-size:11px; background:#edf2f7; padding:2px 6px; border-radius:4px; margin-left:4px; color:#2d3748;">${pc.hwid || '(Solo hardware físico)'}</code>
+              </div>
+              <div style="color:#4a5568; font-size:11px; margin-top:3px; font-family:monospace;">
+                💾 <b>Disco:</b> ${pc.disk_serial || '<span style="color:#a0aec0;">(Pendiente de 1er ping)</span>'}
+                ${pc.board_uuid ? (' &nbsp;|&nbsp; 🧩 <b>Placa:</b> ' + pc.board_uuid.substring(0, 18) + (pc.board_uuid.length > 18 ? '...' : '')) : ''}
+              </div>
+              ${pingTxt ? `<div style="color:#718096; font-size:10.5px;">🕒 Última conexión: ${pingTxt}</div>` : ''}
+            </div>
+            <button onclick="quitarPc('${keyQuitar}')" style="background:#fff5f5; color:#e53e3e; border:1px solid #fed7d7; padding:4px 9px; border-radius:4px; font-size:11px; font-weight:700; cursor:pointer; white-space:nowrap;" title="Eliminar autorización para esta PC y liberar su cupo">🗑️ Quitar</button>
+          </div>
+        `;
+      });
+      cont.innerHTML = html;
+    }
+
+    function agregarPcActual() {
+      let ruc = document.getElementById('txtGestionPcsRuc').value;
+      let nuevoHwid = document.getElementById('txtNuevoHwid').value.trim();
+      if (!nuevoHwid) {
+        alert('Ingrese o pegue el código de máquina (Hardware ID).');
+        return;
+      }
+
+      let item = listaLicencias.find(x => x.ruc === ruc);
+      if (!item) return;
+
+      let actual = (item.hardware_id || '').trim();
+      let pcs = [];
+      if (actual && actual !== '*' && !actual.toUpperCase().includes('ILIMITADO')) {
+        pcs = actual.split(/[,;\n\r|]+/).map(s => s.trim()).filter(s => s.length > 0);
+      }
+
+      if (pcs.some(p => p.toUpperCase() === nuevoHwid.toUpperCase())) {
+        alert('Esta PC ya se encuentra registrada en la lista de equipos autorizados.');
+        return;
+      }
+
+      pcs.push(nuevoHwid);
+      let nuevoStr = pcs.join(', ');
+      let disps = Array.isArray(item.dispositivos) ? item.dispositivos.slice() : [];
+      if (!disps.some(d => String(d.hwid || '').toUpperCase() === nuevoHwid.toUpperCase())) {
+        disps.push({ hwid: nuevoHwid, disk_serial: '', board_uuid: '', nombre_pc: 'Registro manual', fecha_registro: new Date().toISOString() });
+      }
+
+      actualizarRegistroSupabase(ruc, { hardware_id: nuevoStr, dispositivos: disps }, `✅ PC agregada con éxito. Ahora tiene ${pcs.length} computadora(s) autorizada(s).`);
+      item.hardware_id = nuevoStr;
+      item.dispositivos = disps;
+      document.getElementById('txtNuevoHwid').value = '';
+      renderizarListaPcsModal(item);
+      filtrarTabla();
+    }
+
+    function quitarPc(pcAQuitar) {
+      let ruc = document.getElementById('txtGestionPcsRuc').value;
+      let item = listaLicencias.find(x => x.ruc === ruc);
+      if (!item) return;
+
+      if (!confirm(`¿Desea quitar la autorización para la PC "${pcAQuitar}"?\nSe liberará tanto el HWID como su Serie de Disco Duro.`)) return;
+
+      let actual = (item.hardware_id || '').trim();
+      let pcs = actual ? actual.split(/[,;\n\r|]+/).map(s => s.trim()).filter(s => s.length > 0) : [];
+      pcs = pcs.filter(p => p.toUpperCase() !== pcAQuitar.toUpperCase());
+
+      let disps = Array.isArray(item.dispositivos) ? item.dispositivos.filter(d => {
+        let dh = String(d.hwid || '').toUpperCase();
+        let dd = String(d.disk_serial || '').toUpperCase();
+        return dh !== pcAQuitar.toUpperCase() && dd !== pcAQuitar.toUpperCase();
+      }) : [];
+
+      let nuevoStr = pcs.length > 0 ? pcs.join(', ') : null;
+
+      actualizarRegistroSupabase(ruc, { hardware_id: nuevoStr, dispositivos: disps }, '✅ PC removida y cupo liberado.');
+      item.hardware_id = nuevoStr;
+      item.dispositivos = disps;
+      renderizarListaPcsModal(item);
+      filtrarTabla();
+    }
+
+    function permitirTodasLasPcs() {
+      let ruc = document.getElementById('txtGestionPcsRuc').value;
+      let item = listaLicencias.find(x => x.ruc === ruc);
+      if (!item) return;
+
+      if (!confirm(`¿Desea autorizar TODAS las computadoras sin límite para ${item.razon_social}?
+Cualquier PC con el sistema instalado podrá emitir comprobantes.`)) return;
+
+      actualizarRegistroSupabase(ruc, { hardware_id: '*' }, '⭐ Modo Multiequipo Sin Límite activado (*).');
+      item.hardware_id = '*';
+      renderizarListaPcsModal(item);
+      filtrarTabla();
+    }
+
+    function liberarTodasLasPcsModal() {
+      let ruc = document.getElementById('txtGestionPcsRuc').value;
+      let item = listaLicencias.find(x => x.ruc === ruc);
+      if (!item) return;
+
+      if (!confirm(`¿Desea limpiar toda la lista de equipos y discos de ${item.razon_social}?\nEl próximo equipo donde se instale o inicie el sistema se registrará automáticamente.`)) return;
+
+      actualizarRegistroSupabase(ruc, { hardware_id: null, dispositivos: [] }, '✅ Lista de computadoras y discos limpiada con éxito.');
+      item.hardware_id = null;
+      item.dispositivos = [];
+      renderizarListaPcsModal(item);
+      filtrarTabla();
+    }
+
+    // ================= ALERTAS ANTI-CLONACIÓN =================
+    function abrirModalAlertasSeguridad() {
+      document.getElementById('modalAlertasSeguridad').style.display = 'flex';
+      cargarAlertasSeguridad(true);
+    }
+    function cerrarModalAlertasSeguridad() {
+      document.getElementById('modalAlertasSeguridad').style.display = 'none';
+    }
+
+    async function cargarAlertasSeguridad(renderizarModal) {
+      let url = (configApp.url || '').trim().replace(/\/+$/, '');
+      let key = (configApp.key || '').trim();
+      if (!url || !key) return;
+
+      let cont = document.getElementById('contenedorAlertasSeguridad');
+      let badge = document.getElementById('badgeAlertasCount');
+      let btn = document.getElementById('btnAlertasSeguridad');
+
+      try {
+        let resp = await fetch(`${url}/rest/v1/licencias_alertas?select=*&order=created_at.desc&limit=50`, {
+          headers: { 'apikey': key, 'Authorization': `Bearer ${key}` }
+        });
+        if (!resp.ok) {
+          if (renderizarModal && cont) {
+            cont.innerHTML = '<div style="text-align:center; padding:18px; color:#744210; font-size:12px;">⚠️ La tabla <code>licencias_alertas</code> aún no existe en tu Supabase.<br>Ejecuta el archivo <b>actualizar_licencias_fase1_supabase.sql</b> en el SQL Editor de Supabase.</div>';
+          }
+          return;
+        }
+        let alertas = await resp.json();
+        if (!Array.isArray(alertas)) alertas = [];
+        let pendientes = alertas.filter(a => !a.revisado).length;
+
+        if (badge) {
+          badge.innerText = pendientes;
+          badge.style.display = pendientes > 0 ? 'inline-block' : 'none';
+        }
+        if (btn) {
+          btn.style.background = pendientes > 0 ? '#c53030' : '#4a5568';
+        }
+
+        if (!renderizarModal || !cont) return;
+        if (alertas.length === 0) {
+          cont.innerHTML = '<div style="text-align:center; padding:24px; color:#276749; font-size:12.5px; font-weight:600;">✅ Sin alertas de seguridad. Ningún intento de clonación ni acceso no autorizado registrado.</div>';
+          return;
+        }
+
+        const MAPA_EV = {
+          CLONACION_DETECTADA: { ico: '🚨', bg: '#fff5f5', br: '#feb2b2', col: '#9b2c2c', txt: 'CLONACIÓN DETECTADA' },
+          LIMITE_PCS:          { ico: '💻', bg: '#fffaf0', br: '#fbd38d', col: '#7b341e', txt: 'LÍMITE DE PCs EXCEDIDO' },
+          MODULO_NO_CONTRATADO:{ ico: '🧩', bg: '#faf5ff', br: '#d6bcfa', col: '#553c9a', txt: 'MÓDULO NO CONTRATADO' },
+          RUC_NO_REGISTRADO:   { ico: '❓', bg: '#edf2f7', br: '#cbd5e0', col: '#2d3748', txt: 'RUC NO REGISTRADO' },
+          SUSPENDIDO:          { ico: '⛔', bg: '#fff5f5', br: '#feb2b2', col: '#9b2c2c', txt: 'INTENTO CON LICENCIA SUSPENDIDA' },
+          VENCIDO:             { ico: '⏰', bg: '#fffaf0', br: '#fbd38d', col: '#7b341e', txt: 'INTENTO CON LICENCIA VENCIDA' }
+        };
+
+        cont.innerHTML = alertas.map(a => {
+          let cfg = MAPA_EV[a.tipo_evento] || { ico: '⚠️', bg: '#fff', br: '#e2e8f0', col: '#2d3748', txt: a.tipo_evento };
+          let fechaStr = a.created_at ? new Date(a.created_at).toLocaleString('es-PE', { day:'2-digit', month:'2-digit', year:'2-digit', hour:'2-digit', minute:'2-digit' }) : '';
+          let op = a.revisado ? 'opacity:0.65;' : '';
+          return `
+            <div style="${op} background:${cfg.bg}; border:1px solid ${cfg.br}; border-radius:6px; padding:10px 12px; margin-bottom:7px; font-size:11.5px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+                <span style="font-weight:800; color:${cfg.col};">${cfg.ico} ${cfg.txt} ${a.revisado ? '<span style="font-weight:600; color:#718096;">(Revisado)</span>' : '<span style="background:#c53030; color:#fff; font-size:10px; padding:1px 5px; border-radius:4px;">NUEVO</span>'}</span>
+                <span style="font-size:11px; color:#4a5568;">🕒 ${fechaStr} · Origen: <b>${a.origen || 'APP'}</b></span>
+              </div>
+              <div style="margin-top:4px; color:#1a202c;"><b>RUC:</b> ${a.ruc} ${a.razon_social ? ('— ' + a.razon_social) : ''} ${a.modulo ? ('| Módulo: <b>' + a.modulo + '</b>') : ''}</div>
+              <div style="margin-top:3px; font-family:monospace; font-size:11px; color:#2d3748;">
+                PC: <b>${a.nombre_pc || '-'}</b> | HWID: <b>${a.hwid || '-'}</b> | 💾 Disco: <b>${a.disk_serial || '-'}</b>${a.board_uuid ? (' | 🧩 Placa: ' + a.board_uuid.substring(0, 18)) : ''}
+              </div>
+              ${a.detalle ? `<div style="margin-top:3px; color:#4a5568; font-size:11px;">${a.detalle}</div>` : ''}
+            </div>`;
+        }).join('');
+      } catch (e) {}
+    }
+
+    async function marcarTodasAlertasRevisadas() {
+      let url = (configApp.url || '').trim().replace(/\/+$/, '');
+      let key = (configApp.key || '').trim();
+      if (!url || !key) return;
+      try {
+        await fetch(`${url}/rest/v1/licencias_alertas?revisado=eq.false`, {
+          method: 'PATCH',
+          headers: { 'apikey': key, 'Authorization': `Bearer ${key}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ revisado: true })
+        });
+        cargarAlertasSeguridad(true);
+      } catch (e) { alert('❌ ' + e.message); }
+    }
+
+    function copiarSqlSupabase() {
+      let sql = `-- Script SQL para ejecutar en Supabase (SQL Editor)\nCREATE TABLE IF NOT EXISTS public.licencias (\n    id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,\n    ruc VARCHAR(11) NOT NULL UNIQUE,\n    razon_social VARCHAR(200) NOT NULL,\n    telefono VARCHAR(30) NULL,\n    hardware_id VARCHAR(100) NULL,\n    fecha_vencimiento DATE NOT NULL,\n    tarifa_mensual DECIMAL(10,2) DEFAULT 80.00,\n    dias_gracia INT NOT NULL DEFAULT 3,\n    estado VARCHAR(20) NOT NULL DEFAULT 'ACTIVO',\n    ultimo_ping TIMESTAMP WITH TIME ZONE NULL,\n    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()\n);\n\nALTER TABLE public.licencias ENABLE ROW LEVEL SECURITY;\n\nDROP POLICY IF EXISTS "Permitir todo acceso con api key" ON public.licencias;\nCREATE POLICY "Permitir todo acceso con api key" ON public.licencias FOR ALL TO anon, authenticated, service_role USING (true) WITH CHECK (true);\n\nGRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;\nGRANT ALL ON TABLE public.licencias TO anon, authenticated, service_role;\nGRANT ALL ON ALL TABLES IN SCHEMA public TO anon, authenticated, service_role;\nGRANT ALL ON ALL SEQUENCES IN SCHEMA public TO anon, authenticated, service_role;\nALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO anon, authenticated, service_role;\nALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON SEQUENCES TO anon, authenticated, service_role;`;
+      navigator.clipboard.writeText(sql).then(() => {
+        alert('📋 Script SQL copiado al portapapeles. Pégalo en el SQL Editor de Supabase y ejecútalo.');
+      });
+    }
+  </script>
+</body>
+</html>
