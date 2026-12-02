@@ -793,10 +793,34 @@
         let rawHwid = (l.hardware_id || '').trim();
         let maxPcs = Math.max(1, parseInt(l.max_pcs || 1, 10) || 1);
         let dispsArr = Array.isArray(l.dispositivos) ? l.dispositivos : [];
+        let splitPcVer = function(raw) {
+          let s = String(raw || '').trim();
+          let m = s.match(/^(.*?)\s*\|\s*v([0-9.]+)\s*$/i);
+          return m ? { pc: m[1].trim(), ver: m[2].trim() } : { pc: s, ver: '' };
+        };
+        let versionesCliente = dispsArr.map(d => splitPcVer(d.nombre_pc).ver).filter(v => v.length > 0).sort();
+        let verRecienteCli = versionesCliente.length > 0 ? versionesCliente[versionesCliente.length - 1] : '';
+        let verMaxGlobal = window._erpUltimaVersionPublicada || '';
+        if (!verMaxGlobal && Array.isArray(listaLicencias)) {
+          listaLicencias.forEach(lx => {
+            (Array.isArray(lx.dispositivos) ? lx.dispositivos : []).forEach(dx => {
+              let vx = splitPcVer(dx.nombre_pc).ver;
+              if (vx && vx > verMaxGlobal) verMaxGlobal = vx;
+            });
+          });
+        }
+        let verBadgeHtml = '';
+        if (verRecienteCli) {
+          let alDia = (!verMaxGlobal || verRecienteCli >= verMaxGlobal);
+          verBadgeHtml = `<div style="margin-top:3px;"><span style="font-size:10px; font-weight:800; padding:1px 6px; border-radius:4px; background:${alDia ? '#dcfce7' : '#fef3c7'}; color:${alDia ? '#166534' : '#92400e'}; border:1px solid ${alDia ? '#86efac' : '#fcd34d'};" title="${alDia ? 'Cliente en la última versión' : ('Versión anterior (última: v' + verMaxGlobal + ')')}">${alDia ? '🟢' : '🟠'} v${verRecienteCli}</span></div>`;
+        } else if (dispsArr.length > 0 || rawHwid) {
+          verBadgeHtml = `<div style="margin-top:3px;"><span style="font-size:9.5px; font-weight:700; padding:1px 5px; border-radius:4px; background:#edf2f7; color:#718096;">⚪ Versión previa</span></div>`;
+        }
+
         if (!rawHwid && dispsArr.length === 0) {
           hwidBadge = `<span style="color:#a0aec0; font-size:11.5px; font-style:italic;">(0/${maxPcs} — Sin asignar)</span>`;
         } else if (rawHwid === '*' || rawHwid.toUpperCase().includes('ILIMITADO')) {
-          hwidBadge = '<span class="badge" style="background:#e9d8fd; color:#553c9a; font-weight:800; border:1px solid #d6bcfa;">⭐ TODAS LAS PCs (*)</span>';
+          hwidBadge = '<span class="badge" style="background:#e9d8fd; color:#553c9a; font-weight:800; border:1px solid #d6bcfa;">⭐ TODAS LAS PCs (*)</span>' + verBadgeHtml;
         } else {
           let pcsLegacy = rawHwid ? rawHwid.split(/[,;\n\r|]+/).map(s => s.trim()).filter(s => s.length > 0) : [];
           let totalPcs = Math.max(dispsArr.length, pcsLegacy.length);
@@ -805,10 +829,10 @@
             : pcsLegacy.join(', ');
           let primerDisco = (dispsArr[0] && dispsArr[0].disk_serial) ? `<div style="font-size:10px; color:#4a5568; font-family:monospace; margin-top:2px;">💾 ${dispsArr[0].disk_serial.substring(0, 18)}</div>` : '';
           if (totalPcs === 1) {
-            let lbl1 = (dispsArr[0] && dispsArr[0].nombre_pc) ? dispsArr[0].nombre_pc : ((pcsLegacy[0] || (dispsArr[0] && dispsArr[0].hwid) || '').substring(0, 12));
-            hwidBadge = `<span class="badge-hwid" title="${tipLines}">💻 1/${maxPcs}: ${lbl1}</span>${primerDisco}`;
+            let lbl1 = (dispsArr[0] && dispsArr[0].nombre_pc) ? splitPcVer(dispsArr[0].nombre_pc).pc : ((pcsLegacy[0] || (dispsArr[0] && dispsArr[0].hwid) || '').substring(0, 12));
+            hwidBadge = `<span class="badge-hwid" title="${tipLines}">💻 1/${maxPcs}: ${lbl1}</span>${primerDisco}${verBadgeHtml}`;
           } else {
-            hwidBadge = `<span class="badge" style="background:#c6f6d5; color:#22543d; font-weight:800; border:1px solid #9ae6b4;" title="${tipLines}">💻 ${totalPcs}/${maxPcs} PCs</span>${primerDisco}`;
+            hwidBadge = `<span class="badge" style="background:#c6f6d5; color:#22543d; font-weight:800; border:1px solid #9ae6b4;" title="${tipLines}">💻 ${totalPcs}/${maxPcs} PCs</span>${primerDisco}${verBadgeHtml}`;
           }
         }
 
@@ -1155,12 +1179,15 @@
       unificados.forEach((pc, idx) => {
         let pingTxt = pc.ultimo_ping ? new Date(pc.ultimo_ping).toLocaleString('es-PE', { day:'2-digit', month:'2-digit', year:'2-digit', hour:'2-digit', minute:'2-digit' }) : '';
         let keyQuitar = (pc.hwid || pc.disk_serial || '').replace(/'/g, '');
+        let mVer = String(pc.nombre_pc || '').trim().match(/^(.*?)\s*\|\s*v([0-9.]+)\s*$/i);
+        let pcSolo = mVer ? mVer[1].trim() : String(pc.nombre_pc || '').trim();
+        let verPcBadge = mVer ? `<span style="font-size:10px; font-weight:800; background:#ebf8ff; color:#2b6cb0; border:1px solid #bee3f8; padding:1px 6px; border-radius:4px; margin-left:4px;">v${mVer[2]}</span>` : '';
         html += `
           <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; padding:9px 11px; background:#fff; border:1px solid #e2e8f0; border-radius:6px; margin-bottom:6px;">
             <div style="font-size:11.5px; line-height:1.5;">
               <div>
-                <span style="font-weight:800; color:#2b6cb0;">PC #${idx + 1}${pc.nombre_pc ? (' — ' + pc.nombre_pc) : ''}:</span>
-                <code style="font-size:11px; background:#edf2f7; padding:2px 6px; border-radius:4px; margin-left:4px; color:#2d3748;">${pc.hwid || '(Solo hardware físico)'}</code>
+                <span style="font-weight:800; color:#2b6cb0;">PC #${idx + 1}${pcSolo ? (' — ' + pcSolo) : ''}:</span>
+                <code style="font-size:11px; background:#edf2f7; padding:2px 6px; border-radius:4px; margin-left:4px; color:#2d3748;">${pc.hwid || '(Solo hardware físico)'}</code>${verPcBadge}
               </div>
               <div style="color:#4a5568; font-size:11px; margin-top:3px; font-family:monospace;">
                 💾 <b>Disco:</b> ${pc.disk_serial || '<span style="color:#a0aec0;">(Pendiente de 1er ping)</span>'}
@@ -1361,6 +1388,20 @@ Cualquier PC con el sistema instalado podrá emitir comprobantes.`)) return;
         alert('📋 Script SQL copiado al portapapeles. Pégalo en el SQL Editor de Supabase y ejecútalo.');
       });
     }
+    // Obtener la última versión publicada en GitHub Releases para marcar clientes al día vs desactualizados
+    (function() {
+      fetch('https://api.github.com/repos/jogocha/actualizador-facturacion/releases/latest', { cache: 'no-store' })
+        .then(r => r.ok ? r.json() : null)
+        .then(rel => {
+          if (!rel) return;
+          let tag = String(rel.tag_name || '').replace(/^v/i, '').trim();
+          let m = tag.match(/(\d{4}\.\d{2}\.\d{2}\.\d{4})/);
+          if (m) {
+            window._erpUltimaVersionPublicada = m[1];
+            if (typeof filtrarTabla === 'function' && Array.isArray(listaLicencias) && listaLicencias.length > 0) filtrarTabla();
+          }
+        }).catch(() => {});
+    })();
   </script>
 </body>
 </html>
